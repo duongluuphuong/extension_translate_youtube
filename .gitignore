@@ -1,0 +1,10 @@
+# Bản dịch đã lưu: chứa lời thoại video của người khác, không đưa lên repo
+script/
+piper/.venv/
+piper/voices/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+ytdub-log-*.json
+.claude/

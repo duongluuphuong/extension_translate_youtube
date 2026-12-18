@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>YT Dub – Cài đặt</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; }
+    label { display: block; margin: 14px 0 4px; font-weight: 600; }
+    input, select { width: 100%; padding: 6px; box-sizing: border-box; }
+    small { color: #666; }
+    button { margin-top: 18px; padding: 8px 16px; }
+  </style>
+</head>
+<body>
+  <h2>YT Dub – Cài đặt</h2>
+
+  <label for="translator">Dịch bằng</label>
+  <select id="translator">
+    <option value="auto">Claude API (có key) / Google Translate free (không key)</option>
+    <option value="bridge">Claude Code trên máy (dùng tài khoản Claude, cần bật bridge\start.ps1)</option>
+    <option value="google">Google Translate free</option>
+  </select>
+
+  <div id="bridgeBox">
+    <label for="bridgeModel">Model Claude Code</label>
+    <input id="bridgeModel" list="bridgeModels" placeholder="sonnet">
+    <datalist id="bridgeModels"><option value="sonnet"><option value="haiku"><option value="opus"></datalist>
+    <small>haiku tốn ít usage nhất; sonnet dịch tốt hơn; opus tốn nhiều nhất.</small>
+    <label for="bridgeUrl">Bridge server</label>
+    <input id="bridgeUrl" placeholder="http://127.0.0.1:59126">
+  </div>
+
+  <div id="apiBox">
+  <label for="apiKey">Claude API key</label>
+  <input id="apiKey" type="password" placeholder="Để trống = dùng Google Translate miễn phí">
+  <small>Chỉ lưu trong máy (chrome.storage.local), không sync.</small>
+
+  <label for="model">Model</label>
+  <input id="model" placeholder="claude-opus-5-5">
+  <small>Ví dụ: claude-opus-5-5, claude-sonnet-5-5, claude-haiku-5-5 (rẻ nhất).</small>
+  </div>
+
+  <label for="target">Ngôn ngữ đích</label>
+  <select id="target">
+    <option value="vi">Tiếng Việt</option>
+    <option value="en">English</option>
+    <option value="ja">日本語</option>
+    <option value="ko">한국어</option>
+    <option value="zh">中文</option>
+  </select>
+
+  <label><input id="spokenRewrite" type="checkbox" style="width:auto"> Claude viết thêm bản phiên âm cho giọng đọc</label>
+  <small>Giọng đọc sẽ đọc "mô đồ", "tét tơ", "ây pi ai", "mười gi ga bai" thay vì đánh vần sai chữ tiếng Anh, số, viết tắt; phụ đề vẫn hiện bản dịch thường. Chỉ áp dụng khi dịch bằng Claude; tốn thêm khoảng gấp đôi token đầu ra.</small>
+
+  <label for="ttsEngine">Giọng đọc</label>
+  <select id="ttsEngine">
+    <option value="browser">Giọng có sẵn của trình duyệt (free, Edge mới có giọng Việt neural)</option>
+    <option value="azure">Azure AI Speech neural (HoaiMy/NamMinh, chạy được trên mọi trình duyệt)</option>
+    <option value="piper">Piper offline (chạy trên máy, cần bật piper\start.ps1)</option>
+  </select>
+
+  <div id="piperBox">
+    <label for="piperUrl">Piper server</label>
+    <input id="piperUrl" placeholder="http://127.0.0.1:59125">
+  </div>
+
+  <div id="azureBox">
+    <label for="azureKey">Azure Speech key</label>
+    <input id="azureKey" type="password" placeholder="Key 1 của resource Speech">
+    <label for="azureRegion">Azure region</label>
+    <input id="azureRegion" placeholder="southeastasia">
+    <label for="azureVoice">Giọng Azure</label>
+    <input id="azureVoice" list="azureVoices" placeholder="Để trống = tự chọn theo ngôn ngữ (vi-VN-HoaiMyNeural)">
+    <datalist id="azureVoices">
+      <option value="vi-VN-HoaiMyNeural">
+      <option value="vi-VN-NamMinhNeural">
+    </datalist>
+    <small>Tạo resource "Speech" trên Azure portal, gói F0 free 500.000 ký tự/tháng.</small>
+  </div>
+
+  <label for="duck">Âm lượng gốc khi đang đọc (ducking): <span id="duckVal"></span></label>
+  <input id="duck" type="range" min="0" max="1" step="0.05">
+
+  <label for="maxRate">Tốc độ đọc tối đa: <span id="maxRateVal"></span></label>
+  <input id="maxRate" type="range" min="1" max="2" step="0.05">
+  <small>Thấp = giọng tự nhiên hơn nhưng dễ trễ/bị cắt hơn. Nên để 1.2–1.4.</small>
+
+  <label for="maxLag">Cho phép trễ tối đa (giây): <span id="maxLagVal"></span></label>
+  <input id="maxLag" type="range" min="0" max="4" step="0.25">
+  <small>Câu trước chưa đọc xong mà câu sau tới: trễ ít hơn mức này thì xếp hàng, nhiều hơn thì cắt.</small>
+
+  <label><input id="useDefaultGlossary" type="checkbox" style="width:auto"> Dùng glossary mặc định (giữ nguyên model, tester, developer, QA, API, bug, deploy… và weights = trọng số)</label>
+  <small>Danh sách đầy đủ ở đầu file background.js. Glossary bên dưới sẽ ghi đè mục trùng.</small>
+
+  <label for="glossary">Glossary của bạn</label>
+  <textarea id="glossary" rows="5" style="width:100%;box-sizing:border-box" placeholder="weights = trọng số&#10;fine-tune = fine-tune&#10;token = token"></textarea>
+  <small>Mỗi dòng một thuật ngữ, dạng <code>gốc = bản dịch</code>; ghi <code>x = x</code> để giữ nguyên tiếng Anh. Áp dụng cho cả Claude và Google.</small>
+
+  <label><input id="showSubs" type="checkbox" style="width:auto"> Hiện phụ đề bản dịch</label>
+
+  <button id="save">Lưu</button> <span id="msg"></span>
+  <script src="options.js"></script>
+</body>
+</html>

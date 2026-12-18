@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "YT Dub (MVP)",
+  "version": "0.1.0",
+  "description": "Lồng tiếng video YouTube có phụ đề: lấy transcript, dịch cả bài, đọc TTS đồng bộ theo video.",
+  "permissions": ["storage", "contextMenus"],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://api.anthropic.com/*",
+    "https://translate.googleapis.com/*",
+    "https://*.tts.speech.microsoft.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Bật/tắt lồng tiếng (Alt+D)" },
+  "commands": {
+    "_execute_action": { "suggested_key": { "default": "Alt+D" } },
+    "export-log": { "suggested_key": { "default": "Alt+Shift+L" }, "description": "Xuất log eval của video đang xem" },
+    "retranslate": { "suggested_key": { "default": "Alt+Shift+R" }, "description": "Dịch lại video đang xem bằng cài đặt hiện tại (bỏ qua bản đã lưu)" }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

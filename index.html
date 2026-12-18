@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YT Dub (lồng tiếng YouTube)</title>
+<meta name="description" content="Bật/tắt các server máy nhà mà extension YT Dub cần: dịch bằng Claude Code, giọng Piper.">
+<style>
+:root{--nen:#f7f4ec;--chu:#2b2823;--mo:#6f695e;--vien:#ddd6c6;--nhan:#8a3b2a;--xanh:#2f6b3a;color-scheme:light}
+:root[data-toi]{--nen:#191a1c;--chu:#cfccc4;--mo:#95918a;--vien:#34353a;--nhan:#e0937f;--xanh:#8fcf98;color-scheme:dark}
+*{box-sizing:border-box}body{max-width:760px;margin:0 auto;padding:40px 20px 80px;background:var(--nen);color:var(--chu);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+a{color:var(--nhan)}h1{margin:0 0 6px;font-size:26px}p{margin:0 0 12px}.mo{color:var(--mo)}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--vien);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--nhan)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--nhan);outline-offset:1px}
+.the{border:1px solid var(--vien);border-radius:8px;padding:14px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start}
+.the>div{flex:1}.the b{font-size:17px;font-weight:600}.tt{font-size:13px;margin-left:8px}.tt.on{color:var(--xanh)}
+.hang{display:flex;gap:8px;margin:18px 0}code{font-size:13px}
+</style></head><body>
+<p><a href="/">← Tools</a></p>
+<h1>YT Dub</h1>
+<p class="mo">Extension lồng tiếng YouTube. Khi YouTube báo "chạy bridge\start.ps1 chưa?" hay "chạy piper\start.ps1 trước" là server dưới đây đang tắt: bấm Bật rồi reload tab YouTube.</p>
+<div class="hang"><button data-viec="bat" data-ten="ca_hai">Bật cả hai</button><button data-viec="tat" data-ten="ca_hai">Tắt cả hai</button></div>
+<div id="ds"></div>
+<p class="mo">Server bật ở đây chạy trong cửa sổ PowerShell thu nhỏ dưới taskbar (mở ra xem log). Đóng Tools không tắt chúng; bấm Tắt hoặc đóng cửa sổ đó.</p>
+<script>
+const $=i=>document.getElementById(i);
+try{document.documentElement.toggleAttribute('data-toi',(JSON.parse(localStorage.getItem('caidat'))||{}).toi??matchMedia('(prefers-color-scheme:dark)').matches)}catch{}
+const MO={
+  bridge:['Dịch bằng Claude Code','Cần khi Options → Dịch bằng = "Claude Code trên máy". Cũng là chỗ lưu bản dịch ra thư mục script/ (mọi engine). Cổng 59126.'],
+  piper:['Giọng Piper (offline)','Cần khi Options → Giọng đọc = "Piper offline". Lần bật đầu tiên phải cài thư viện, chờ vài phút. Cổng 59125.']};
+let tt={};
+function ve(){
+  $('ds').replaceChildren(...Object.entries(MO).map(([ten,[tieu,mo]])=>{
+    const s=tt[ten]||{},d=document.createElement('div');d.className='the';
+    const nd=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span'),p=document.createElement('p');
+    b.textContent=tieu;sp.className='tt'+(s.chay?' on':'');
+    sp.textContent=s.chay?'● đang chạy':s.khoi_dong?'… đang khởi động':'○ tắt';
+    p.className='mo';p.textContent=mo;nd.append(b,sp,p);
+    const nut=document.createElement('button');nut.dataset.ten=ten;nut.dataset.viec=s.chay||s.khoi_dong?'tat':'bat';
+    nut.textContent=nut.dataset.viec==='bat'?'Bật':'Tắt';d.append(nd,nut);return d}));
+}
+async function goi(viec,ten){
+  try{tt=await(await fetch(`api/${viec}`+(ten?`?ten=${ten}`:''))).json()}catch{tt={}}ve();
+}
+document.addEventListener('click',async e=>{const n=e.target.closest('button[data-viec]');if(!n)return;
+  n.disabled=true;await goi(n.dataset.viec,n.dataset.ten);n.disabled=false});
+goi('trang_thai');setInterval(()=>goi('trang_thai'),3000);
+</script></body></html>
